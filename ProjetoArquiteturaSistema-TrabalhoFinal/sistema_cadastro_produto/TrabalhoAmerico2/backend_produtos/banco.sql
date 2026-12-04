@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS loja;
+USE loja;
+
+CREATE TABLE IF NOT EXISTS produtos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    preco_base DECIMAL(10,2) NOT NULL,
+    taxa DECIMAL(10,2) NOT NULL,
+    preco_final DECIMAL(10,2) NOT NULL
+    );

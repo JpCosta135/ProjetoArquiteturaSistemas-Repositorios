@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema Distribuído - MVC + Camadas + Microsserviços</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; background: #f4f6f8; }
+    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    button { background: #0056b3; color: white; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #004494; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #0056b3; color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Cadastrar Produto (Front-End Separado)</h2>
+    <input type="text" id="nome" placeholder="Nome do Produto (ex: Teclado Mecânico)">
+    <input type="number" id="preco" placeholder="Preço Base (ex: 200)">
+    <button onclick="cadastrar()">Salvar Produto</button>
+  </div>
+
+  <div class="card">
+    <h2>Produtos Cadastrados (Taxa calculada via Microsserviço Python)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Produto</th>
+          <th>Preço Base (Node)</th>
+          <th>Taxa 15% (Python)</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-corpo"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api/produtos';
+
+    async function carregarProdutos() {
+      const resposta = await fetch(API_URL);
+      const produtos = await resposta.json();
+      
+      const tbody = document.getElementById('tabela-corpo');
+      tbody.innerHTML = '';
+
+      produtos.forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.nome}</td>
+            <td>R$ ${p.precoBase.toFixed(2)}</td>
+            <td>R$ ${p.taxa.toFixed(2)}</td>
+            <td><strong>R$ ${p.precoFinal.toFixed(2)}</strong></td>
+          </tr>
+        `;
+      });
+    }
+
+    async function cadastrar() {
+      const nome = document.getElementById('nome').value;
+      const preco = document.getElementById('preco').value;
+
+      const resposta = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, preco })
+      });
+
+      if (resposta.ok) {
+        document.getElementById('nome').value = '';
+        document.getElementById('preco').value = '';
+        carregarProdutos();
+      } else {
+        const erro = await resposta.json();
+        alert(erro.erro);
+      }
+    }
+
+    // Carrega a lista ao abrir a página
+    carregarProdutos();
+  </script>
+</body>
+</html>
